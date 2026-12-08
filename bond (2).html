@@ -1,0 +1,144 @@
+<title>Bond Pricing Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#f6f4ef; --panel:#ffffff; --ink:#221d17; --muted:#6b6256; --line:#ded8cc;
+  --accent:#8a4b12; --good:#1b7f4b; --bad:#b3372d; --tag:#efe6d6;
+  --f-display:'Space Grotesk',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1a1611; --panel:#241e17; --ink:#f0e9dc; --muted:#b3a794; --line:#3a3226;
+  --accent:#e5a45e; --good:#5fd394; --bad:#ff8b7f; --tag:#33291c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1a1611; --panel:#241e17; --ink:#f0e9dc; --muted:#b3a794; --line:#3a3226;
+  --accent:#e5a45e; --good:#5fd394; --bad:#ff8b7f; --tag:#33291c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);padding-block:24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font:700 1.7rem/1.15 var(--f-display);margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 20px;max-width:65ch}
+.grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.panel h2{font:600 .78rem/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+label{display:block;font-weight:500;margin-bottom:4px}
+.field{margin-bottom:14px}
+select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.banner{border-radius:10px;padding:14px 16px;margin-bottom:16px;background:var(--tag);border:1px solid var(--line)}
+.banner .big{font:700 1.5rem/1.2 var(--f-display);color:var(--accent)}
+.banner .why{display:block;font-size:.9rem;color:var(--ink);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel)}
+.stat .k{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font:600 1.2rem/1.3 var(--f-display);font-variant-numeric:tabular-nums}
+.chartbox{overflow-x:auto}
+svg{display:block;width:100%;height:auto;min-width:420px}
+svg text{fill:var(--muted);font:11px var(--f-body)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.85rem}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+.tw{overflow-x:auto}
+.je td:nth-child(2){padding-left:24px;text-align:left}
+.je td{text-align:right}.je td:first-child{text-align:left}
+.note{color:var(--muted);font-size:.82rem;max-width:70ch;margin:10px 0 0}
+
+.inp{display:flex;align-items:center;gap:6px}.inp span{color:var(--muted)}
+input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+</style>
+
+<div class="wrap">
+  <h1>Bond Pricing Desk</h1>
+  <p class="sub">A company issues bonds when the market rate may differ from the stated rate. Type in your own terms and see the issue price, the premium or discount, the first-period interest expense, and the issuance entry.</p>
+  <div class="grid">
+    <section class="panel" aria-label="Bond terms">
+      <h2>Bond terms</h2>
+      <div class="field"><label for="face">Face value</label><div class="inp"><span>$</span><input id="face" type="number" inputmode="decimal" min="0" step="100000" value="1000000"></div></div>
+      <div class="field"><label for="stated">Stated (coupon) rate</label><div class="inp"><input id="stated" type="number" inputmode="decimal" min="0" step="0.25" value="8"><span>%</span></div></div>
+      <div class="field"><label for="market">Market (effective) rate</label><div class="inp"><input id="market" type="number" inputmode="decimal" min="0" step="0.25" value="10"><span>%</span></div></div>
+      <div class="field"><label for="years">Term (years)</label><div class="inp"><input id="years" type="number" inputmode="decimal" min="0" step="1" value="5"><span>yrs</span></div></div>
+      <div class="field"><label for="freq">Interest payments per year</label><div class="inp"><input id="freq" type="number" inputmode="decimal" min="0" step="1" value="2"><span>/yr</span></div><small>1 = annual, 2 = semiannual, 4 = quarterly</small></div>
+      <button id="reset" type="button">Reset to example</button>
+    </section>
+
+    <div>
+      <div class="banner" id="banner"></div>
+      <div class="stats" id="stats"></div>
+      <section class="panel">
+        <h2>Carrying value over time</h2>
+        <div class="chartbox"><svg id="chart" viewBox="0 0 640 240" role="img" aria-label="Bond carrying value converging to face value"></svg></div>
+        <p class="note">The dashed line is face value. Premium bonds amortize down to it, discount bonds amortize up to it.</p>
+      </section>
+      <section class="panel">
+        <h2>Effective interest amortization (first periods)</h2>
+        <div class="tw"><table id="tbl"></table></div>
+      </section>
+      <section class="panel">
+        <h2>Journal entry on issue date</h2>
+        <div class="tw"><table id="je" class="je"></table></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var money=function(x){return (x<0?'-$':'$')+Math.round(Math.abs(x)).toLocaleString('en-US')};
+  var pct=function(x){return (x*100).toFixed(1)+'%'};
+  function update(){
+    var g=function(id){var v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:0};var F=Math.max(g('face'),1),sr=g('stated')/100,mr=Math.max(g('market'),0.01)/100,yrs=Math.max(1,Math.min(30,Math.round(g('years')))),fq=Math.max(1,Math.min(12,Math.round(g('freq'))));
+    var n=yrs*fq,c=F*sr/fq,i=mr/fq;
+    var price=c*(1-Math.pow(1+i,-n))/i+F*Math.pow(1+i,-n);
+    var diff=price-F,kind=Math.abs(diff)<0.5?'par':(diff>0?'premium':'discount');
+    var b=$('banner');
+    b.innerHTML='<span class="big">'+(kind==='par'?'Issued at par':'Issued at a '+kind)+'</span><span class="why">'+
+      (kind==='par'?'Stated rate equals market rate, so investors pay face value.':
+       kind==='premium'?'Stated rate ('+pct(sr)+') is above market ('+pct(mr)+'), so investors pay more than face.':
+       'Stated rate ('+pct(sr)+') is below market ('+pct(mr)+'), so investors pay less than face.')+'</span>';
+    var rows=[],cv=price,tot=0;
+    for(var p=1;p<=n;p++){
+      var ie=cv*i,am=ie-c,end=cv+am;
+      rows.push({p:p,cash:c,ie:ie,am:am,cv:end});
+      tot+=ie;cv=end;
+    }
+    var first=rows[0];
+    var s=[['Issue price',money(price)],['Price (% of face)',(price/F*100).toFixed(2)+'%'],
+      [kind==='discount'?'Discount':kind==='premium'?'Premium':'Premium/discount',money(Math.abs(diff))],
+      ['Cash interest / period',money(c)],['Interest expense, period 1',money(first.ie)],
+      ['Total interest over life',money(c*n+(F-price))]];
+    $('stats').innerHTML=s.map(function(x){return '<div class="stat"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'}).join('');
+    // chart
+    var W=640,H=240,L=64,R=14,T=14,B=30,pts=[price].concat(rows.map(function(r){return r.cv}));
+    var mx=Math.max.apply(null,pts.concat([F])),mn=Math.min.apply(null,pts.concat([F])),sp=(mx-mn)||F*0.02;
+    mx+=sp*0.15;mn-=sp*0.15;
+    var X=function(k){return L+k*(W-L-R)/n},Y=function(v){return T+(mx-v)/(mx-mn)*(H-T-B)};
+    var out='';
+    for(var g=0;g<=4;g++){var gv=mn+(mx-mn)*g/4;
+      out+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(gv)+'" y2="'+Y(gv)+'" stroke="var(--line)"/>';
+      out+='<text x="'+(L-6)+'" y="'+(Y(gv)+4)+'" text-anchor="end">'+(gv>=1e6?'$'+(gv/1e6).toFixed(2)+'M':'$'+Math.round(gv/1000)+'K')+'</text>'}
+    out+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(F)+'" y2="'+Y(F)+'" stroke="var(--ink)" stroke-dasharray="5 4"/>';
+    out+='<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="'+pts.map(function(v,k){return X(k)+','+Y(v)}).join(' ')+'"/>';
+    out+='<text x="'+L+'" y="'+(H-8)+'">Issue</text><text x="'+(W-R)+'" y="'+(H-8)+'" text-anchor="end">Maturity ('+n+' periods)</text>';
+    $('chart').innerHTML=out;
+    var shown=rows.slice(0,4);
+    $('tbl').innerHTML='<tr><th>Period</th><th>Cash paid</th><th>Interest expense</th><th>Amortization</th><th>Carrying value</th></tr>'+
+      '<tr><td>0</td><td></td><td></td><td></td><td>'+money(price)+'</td></tr>'+
+      shown.map(function(r){return '<tr><td>'+r.p+'</td><td>'+money(r.cash)+'</td><td>'+money(r.ie)+'</td><td>'+money(Math.abs(r.am))+'</td><td>'+money(r.cv)+'</td></tr>'}).join('');
+    var je='<tr><th>Account</th><th>Debit</th><th>Credit</th></tr>'+
+      '<tr><td>Cash</td><td>'+money(price)+'</td><td></td></tr>';
+    if(kind==='discount')je+='<tr><td>Discount on Bonds Payable</td><td>'+money(-diff)+'</td><td></td></tr>';
+    je+='<tr><td style="padding-left:24px">Bonds Payable</td><td></td><td>'+money(F)+'</td></tr>';
+    if(kind==='premium')je+='<tr><td style="padding-left:24px">Premium on Bonds Payable</td><td></td><td>'+money(diff)+'</td></tr>';
+    $('je').innerHTML=je;
+  }
+  ['face','stated','market','years','freq'].forEach(function(id){$(id).addEventListener('input',update)});
+  $('reset').addEventListener('click',function(){$('face').value=1000000;$('stated').value=8;$('market').value=10;$('years').value=5;$('freq').value=2;update()});
+  update();
+})();
+</script>
